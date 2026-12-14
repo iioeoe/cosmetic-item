@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>내 화장품 컬렉션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cute+Font&family=Poor+Story&display=swap" rel="stylesheet">
 <link rel="icon" href="icon_cosmetic.png">
 <link rel="apple-touch-icon" href="icon_cosmetic.png">
 <link rel="manifest" href="manifest.json">
@@ -19,7 +22,14 @@
     --card-border:rgba(255,255,255,0.65);  /* 홈 탭 요약·도넛 카드 테두리 */
     --card-blur:blur(10px);                /* 홈 탭 요약·도넛 카드 블러 */
     --cal-cell-h:68px;     /* 달력 날짜 칸 최소 높이 */
-    --cal-ev-font:9.5px;   /* 달력 칸 안 일정 글씨 크기 (최대 2줄까지 표시) */
+    --font-title:'Poor Story','Apple SD Gothic Neo','Malgun Gothic',sans-serif;     /* 제목 '내 화장품 컬렉션' */
+    --font-cal-num:'Poor Story','Apple SD Gothic Neo','Malgun Gothic',sans-serif;   /* 달력 날짜 숫자 */
+    --font-cal-text:'Cute Font','Apple SD Gothic Neo','Malgun Gothic',sans-serif;   /* 달력 칸 안 일정 글씨 */
+    --font-brand:'Cute Font','Apple SD Gothic Neo','Malgun Gothic',sans-serif;      /* 홈 탭 브랜드 이름 */
+    --title-size:23px;     /* 제목 글씨 크기 */
+    --cal-num-size:15px;   /* 달력 날짜 숫자 크기 */
+    --brand-size:19px;     /* 홈 탭 브랜드 이름 크기 */
+    --cal-ev-font:11.5px;  /* 달력 칸 안 일정 글씨 크기 (최대 2줄까지 표시) */
     --cal-ev-bg:#F7DCC9;   /* 달력 칸 안 일정 배경 */
     --cal-ev-text:#7A4B2E; /* 달력 칸 안 일정 글자색 */
     --tab-circle:46px;     /* 하단 메뉴 아이콘 원 크기 */
@@ -54,7 +64,7 @@
   @media(min-width:720px){ .wrap{ padding:36px 24px 80px; } }
 
   header{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
-  header h1{font-size:19px; font-weight:600; margin:0;}
+  header h1{font-family:var(--font-title); font-size:var(--title-size); font-weight:400; margin:0;}
   header p{font-size:12px; color:var(--text-sub); margin:2px 0 0;}
   #mainAddBtn{
     background:var(--add-btn-bg); color:var(--add-btn-text); border:none; border-radius:20px;
@@ -98,7 +108,7 @@
   }
 
   .donutCard{background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:14px; margin-bottom:12px; backdrop-filter:var(--card-blur); -webkit-backdrop-filter:var(--card-blur);}
-  .donutCard .head{margin-bottom:12px;}
+  .donutCard .head{margin-bottom:12px; font-family:var(--font-brand); font-size:var(--brand-size);}
   .donutRow{display:flex; align-items:center; gap:16px;}
   .donutWrap{position:relative; width:92px; height:92px; flex-shrink:0;}
   .donutWrap .ring{width:100%; height:100%; border-radius:50%; -webkit-mask:radial-gradient(farthest-side, transparent 57.5%, #000 58%); mask:radial-gradient(farthest-side, transparent 57.5%, #000 58%);}
@@ -237,12 +247,12 @@
   .calGrid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-bottom:18px;}
   .calGrid .dow{text-align:center; font-size:11px; color:var(--text-mute); padding-bottom:4px;}
   .calCell{min-height:var(--cal-cell-h); min-width:0; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:2px; padding:4px 3px; border-radius:10px; cursor:pointer; font-size:12px; color:var(--text); background:#fff; border:1px solid var(--border); overflow:hidden;}
-  .calCell .calDay{font-size:12px; padding-left:2px;}
-  .calCell .calEv{display:block; font-size:var(--cal-ev-font); line-height:1.35; padding:1px 3px; border-radius:4px; background:var(--cal-ev-bg); color:var(--cal-ev-text); word-break:break-all; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
-  .calCell .calMore{font-size:var(--cal-ev-font); color:var(--text-sub); padding-left:2px;}
+  .calCell .calDay{font-family:var(--font-cal-num); font-size:var(--cal-num-size); padding-left:2px;}
+  .calCell .calEv{font-family:var(--font-cal-text); display:block; font-size:var(--cal-ev-font); line-height:1.35; padding:1px 3px; border-radius:4px; background:var(--cal-ev-bg); color:var(--cal-ev-text); word-break:break-all; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+  .calCell .calMore{font-family:var(--font-cal-text); font-size:var(--cal-ev-font); color:var(--text-sub); padding-left:2px;}
   .calCell.empty{visibility:hidden; cursor:default;}
   .calCell.today{border-color:var(--text-mute);}
-  .calCell.today .calDay{font-weight:700;}
+  .calCell.today .calDay{text-decoration:underline; text-underline-offset:2px;}   /* 오늘 표시 (이 폰트는 굵기가 없어서 밑줄) */
   .calCell.selected{border:1.5px solid var(--text); padding:3.5px 2.5px;}
 
   .eventItem{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:10px 0; border-bottom:0.5px solid var(--border);}
