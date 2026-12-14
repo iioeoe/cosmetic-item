@@ -362,6 +362,10 @@
           <label>이전 세트 불러오기 (여러 개 눌러서 차례로 추가할 수 있어요)</label>
           <div class="chipRow" id="setSuggest"></div>
         </div>
+        <div class="field" id="setProdWrap" style="display:none;">
+          <label>이 브랜드 상품에서 담기 (눌러서 세트에 추가 · 처음 사는 상품은 아래 + 옵션 추가로 직접 입력)</label>
+          <div class="suggestBox" id="setProdList" style="margin-top:0;"></div>
+        </div>
         <div id="setRows"></div>
         <button type="button" class="btnGhost btnAddOption" style="margin:2px 0 14px; width:100%;" onclick="addSetRow()">+ 옵션 추가</button>
 
@@ -1163,7 +1167,7 @@ function renderList(){
 
 /* ---- 자동 입력 도우미 (자주 산 상품 · 브랜드 → 제품 → 정상가) ---- */
 let suggestEnabled = false;   // 추가 폼일 때만 사용 (수정/복사 폼에선 끔)
-let suggestBrands = [], suggestProducts = [], suggestSets = [], freqList = [];
+let suggestBrands = [], suggestProducts = [], suggestSets = [], suggestSetProducts = [], freqList = [];
 
 function buildProductIndex(brand){   // 해당 브랜드 제품(옵션별) + 가장 최근 정상가
   const m = {};
@@ -1204,6 +1208,7 @@ function refreshSuggest(){
     $('freqWrap').style.display = 'none'; $('brandChips').innerHTML = '';
     $('prodSuggest').style.display = 'none'; $('prodSuggest').innerHTML = '';
     $('setSuggestWrap').style.display = 'none'; $('setSuggest').innerHTML = '';
+    $('setProdWrap').style.display = 'none'; $('setProdList').innerHTML = '';
   };
   if(!suggestEnabled){ hideAll(); return; }
   const isSet = $('f_isSet').checked;
@@ -1245,8 +1250,14 @@ function refreshSuggest(){
     $('setSuggest').innerHTML = suggestSets.map((st,i) =>
       `<button type="button" class="sChip" onclick="pickSet(${i}, this)">${escapeHtml(st.name)} · ${st.comps.map(c => escapeHtml(c.option1 || '기본')).join(' + ')}</button>`).join('');
     $('setSuggestWrap').style.display = suggestSets.length ? 'block' : 'none';
+    // 개별로 산 상품도 세트에 담을 수 있게 브랜드 상품 목록 표시
+    suggestSetProducts = buildProductIndex(exact);
+    $('setProdList').innerHTML = suggestSetProducts.map((p,i) =>
+      `<div class="suggestItem" onclick="pickSetProduct(${i}, this)"><span>${escapeHtml(p.name)}${p.option1 ? ' · ' + escapeHtml(p.option1) : ''}</span><small>정상가 ${fmt(p.regular)}</small></div>`).join('');
+    $('setProdWrap').style.display = suggestSetProducts.length ? 'block' : 'none';
   }else{
     $('setSuggestWrap').style.display = 'none'; $('setSuggest').innerHTML = '';
+    $('setProdWrap').style.display = 'none'; $('setProdList').innerHTML = '';
   }
 }
 function pickBrand(i){
@@ -1271,6 +1282,23 @@ function pickFreq(i){
   refreshSuggest();
   document.getElementById('prodSuggest').style.display = 'none';
   document.getElementById('f_paid').focus();
+}
+function pickSetProduct(i, el){   // 브랜드 상품 목록에서 눌러 세트 행으로 담기
+  const p = suggestSetProducts[i]; if(!p) return;
+  const val = id => document.getElementById(id);
+  setRowIds.slice().forEach(idx => {
+    if(!val('setRowProduct_' + idx).value.trim() && !val('setRowOption_' + idx).value.trim() && !val('setRowRegular_' + idx).value) removeSetRow(idx);
+  });
+  const dup = setRowIds.some(idx => val('setRowProduct_' + idx).value.trim() === p.name && val('setRowOption_' + idx).value.trim() === p.option1);
+  if(!dup){
+    addSetRow();
+    const idx = setRowIds[setRowIds.length - 1];
+    val('setRowProduct_' + idx).value = p.name;
+    val('setRowOption_' + idx).value = p.option1;
+    val('setRowRegular_' + idx).value = p.regular;
+    val('setRowQty_' + idx).value = 1;
+  }
+  if(el) el.style.opacity = '.45';
 }
 function pickSet(i, btn){
   const st = suggestSets[i]; if(!st) return;
